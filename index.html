@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#09090b" id="meta-theme-color">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="XNotes: Planificador profesional de contenido, notas y eventos desarrollado por XGaming.">
+    <title>XNotes | by XGaming</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Manifiesto PWA Dinámico se inyectará vía JS para funcionar en un único archivo -->
+    <link rel="manifest" id="pwa-manifest">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2309090b'/%3E%3Cpath d='M28 28 L72 72 M72 28 L28 72' stroke='%236366f1' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23ffffff'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%2309090b'/%3E%3Cpath d='M28 28 L72 72 M72 28 L28 72' stroke='%236366f1' stroke-width='14' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%23ffffff'/%3E%3C/svg%3E">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        xg: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Variables dinámicas para Temas de Acento */
+        :root {
+            --accent-primary: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-soft: rgba(99, 102, 241, 0.14);
+            --accent-border: rgba(99, 102, 241, 0.4);
+        }
+
+        [data-accent="emerald"] {
+            --accent-primary: #10b981;
+            --accent-hover: #059669;
+            --accent-soft: rgba(16, 185, 129, 0.14);
+            --accent-border: rgba(16, 185, 129, 0.4);
+        }
+
+        [data-accent="rose"] {
+            --accent-primary: #f43f5e;
+            --accent-hover: #e11d48;
+            --accent-soft: rgba(244, 63, 94, 0.14);
+            --accent-border: rgba(244, 63, 94, 0.4);
+        }
+
+        [data-accent="amber"] {
+            --accent-primary: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-soft: rgba(245, 158, 11, 0.14);
+            --accent-border: rgba(245, 158, 11, 0.4);
+        }
+
+        [data-accent="cyan"] {
+            --accent-primary: #06b6d4;
+            --accent-hover: #0891b2;
+            --accent-soft: rgba(6, 182, 212, 0.14);
+            --accent-border: rgba(6, 182, 212, 0.4);
+        }
+
+        .bg-accent { background-color: var(--accent-primary); }
+        .hover\:bg-accent-hover:hover { background-color: var(--accent-hover); }
+        .text-accent { color: var(--accent-primary); }
+        .bg-accent-soft { background-color: var(--accent-soft); }
+        .border-accent { border-color: var(--accent-primary); }
+        .border-accent-soft { border-color: var(--accent-border); }
+
+        body {
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        /* Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.25);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.45);
+        }
+
+        /* Animaciones suaves */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-modal {
+            animation: fadeSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Efecto cristal sutil */
+        .glass-panel {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Estilos específicos para el Modo Tarjetas Redondeadas (Estilo Capturas) */
+        .calendar-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 0.45rem;
+            padding: 0.75rem;
+        }
+        @media (min-width: 640px) {
+            .calendar-cards-grid {
+                gap: 0.75rem;
+                padding: 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 min-h-screen flex flex-col transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-30 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-950/80 glass-panel">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            
+            <!-- Identidad de Marca XNotes by XGaming -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-zinc-900 dark:bg-zinc-900 border border-zinc-800 flex items-center justify-center shadow-sm relative overflow-hidden group">
+                    <div class="absolute inset-0 bg-accent opacity-15 group-hover:opacity-25 transition"></div>
+                    <!-- Logo Vectorial Minimalista XNotes -->
+                    <svg class="w-5 h-5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 5L19 19" />
+                        <path d="M19 5L5 19" />
+                        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-zinc-900 dark:text-white">XNotes</span>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent-soft text-accent border border-accent-soft">XGaming</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-500 dark:text-zinc-400 hidden sm:block leading-none">Notas, Contenido & Planificación</p>
+                </div>
+            </div>
+
+            <!-- Controles Globales (Estilo Calendario, Tema, Modo Oscuro, PWA Install) -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                
+                <!-- Botón Instalar PWA -->
+                <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-accent text-white hover:bg-accent-hover shadow-sm transition-all active:scale-95">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Instalar App</span>
+                    <span class="md:hidden">App</span>
+                </button>
+
+                <!-- Selector de Estilo de Calendario (3 Estilos) -->
+                <div class="relative">
+                    <button onclick="toggleStyleMenu()" id="btn-style-selector" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition" title="Cambiar Estilo de Diseño">
+                        <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-accent"></i>
+                        <span id="current-style-label" class="hidden sm:inline">XNotes</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    </button>
+
+                    <!-- Dropdown de 3 Estilos -->
+                    <div id="menu-styles" class="hidden absolute right-0 mt-2 w-56 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-50 animate-modal">
+                        <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Estilo Visual del Calendario</div>
+                        
+                        <button onclick="setCalendarStyle('xnotes')" id="opt-style-xnotes" class="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-accent mt-0.5 shrink-0"></i>
+                            <div>
+                                <div class="text-xs font-bold text-zinc-800 dark:text-zinc-100">XNotes Studio</div>
+                                <div class="text-[10px] text-zinc-500">Minimalista moderno de cuadrícula</div>
+                            </div>
+                        </button>
+
+                        <button onclick="setCalendarStyle('google')" id="opt-style-google" class="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-zinc-100 dark:hover:bg-zinc-800 transition mt-0.5">
+                            <i data-lucide="calendar" class="w-4 h-4 text-blue-500 mt-0.5 shrink-0"></i>
+                            <div>
+                                <div class="text-xs font-bold text-zinc-800 dark:text-zinc-100">Google Calendar</div>
+                                <div class="text-[10px] text-zinc-500">Números centrados y etiquetas píldora</div>
+                            </div>
+                        </button>
+
+                        <button onclick="setCalendarStyle('rounded')" id="opt-style-rounded" class="w-full flex items-start gap-2.5 px-2.5 py-2 rounded-xl text-left hover:bg-zinc-100 dark:hover:bg-zinc-800 transition mt-0.5">
+                            <i data-lucide="square" class="w-4 h-4 text-rose-500 mt-0.5 shrink-0"></i>
+                            <div>
+                                <div class="text-xs font-bold text-zinc-800 dark:text-zinc-100">Tarjetas Redondeadas</div>
+                                <div class="text-[10px] text-zinc-500">Celdas separadas estilo original</div>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Selector de Tema de Color -->
+                <div class="relative">
+                    <button onclick="toggleThemeMenu()" id="btn-theme-selector" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-medium bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition" title="Cambiar Color de Acento">
+                        <span class="w-3 h-3 rounded-full bg-accent"></span>
+                        <span class="hidden lg:inline">Color</span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-zinc-400"></i>
+                    </button>
+
+                    <!-- Dropdown de Temas -->
+                    <div id="menu-themes" class="hidden absolute right-0 mt-2 w-44 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 z-50 animate-modal">
+                        <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">Paleta XNotes</div>
+                        <button onclick="setAccentTheme('indigo')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition">
+                            <span class="w-3 h-3 rounded-full bg-indigo-500"></span> XGaming Pro (Índigo)
+                        </button>
+                        <button onclick="setAccentTheme('emerald')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Esmeralda Cyber
+                        </button>
+                        <button onclick="setAccentTheme('rose')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition">
+                            <span class="w-3 h-3 rounded-full bg-rose-500"></span> Carmesí Creator
+                        </button>
+                        <button onclick="setAccentTheme('cyan')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition">
+                            <span class="w-3 h-3 rounded-full bg-cyan-500"></span> Cian Eléctrico
+                        </button>
+                        <button onclick="setAccentTheme('amber')" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition">
+                            <span class="w-3 h-3 rounded-full bg-amber-500"></span> Ámbar Dorado
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Botón Modo Oscuro / Claro -->
+                <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-zinc-100 hover:bg-zinc-200/80 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 transition" title="Alternar Modo Oscuro/Claro">
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-4 h-4 block dark:hidden text-zinc-700"></i>
+                </button>
+
+                <!-- Botón Resetear Fechas -->
+                <button onclick="confirmarReset()" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-1.5 transition" title="Limpiar todas las fechas">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span class="hidden lg:inline">Resetear</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 flex flex-col gap-5">
+
+        <!-- BARRA DE HERRAMIENTAS DEL CALENDARIO -->
+        <section class="bg-white dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl p-3.5 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            
+            <!-- Navegación de Mes/Semana -->
+            <div class="flex items-center justify-between md:justify-start gap-3">
+                <div class="flex items-center gap-1 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
+                    <button onclick="navigateCalendar(-1)" class="p-2 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition active:scale-95" aria-label="Anterior">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="goToToday()" class="px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition">
+                        Hoy
+                    </button>
+                    <button onclick="navigateCalendar(1)" class="p-2 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition active:scale-95" aria-label="Siguiente">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <h1 id="current-period-title" class="font-display font-extrabold text-lg sm:text-2xl tracking-tight text-zinc-900 dark:text-white capitalize">
+                        Diciembre 2026
+                    </h1>
+                    <p id="stats-summary" class="text-xs text-zinc-500 dark:text-zinc-400">
+                        0 notas programadas este mes
+                    </p>
+                </div>
+            </div>
+
+            <!-- Selector de Vista (Mes / Semana) y Filtro rápido de Tags -->
+            <div class="flex items-center justify-between sm:justify-end gap-2.5 flex-wrap">
+                
+                <!-- Filtro por Tag -->
+                <div class="relative flex-1 sm:flex-initial">
+                    <select id="filter-tag-select" onchange="setFilterTag(this.value)" class="w-full sm:w-40 appearance-none bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 text-xs font-medium rounded-xl pl-3 pr-8 py-2.5 focus:outline-none focus:border-accent transition">
+                        <option value="ALL">Todos los Tags</option>
+                    </select>
+                    <i data-lucide="filter" class="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-3 pointer-events-none"></i>
+                </div>
+
+                <!-- Switch Vista Mes / Vista Semana -->
+                <div class="flex items-center bg-zinc-100 dark:bg-zinc-950 p-1 rounded-xl border border-zinc-200/80 dark:border-zinc-800">
+                    <button id="btn-view-month" onclick="setViewMode('month')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-accent text-white shadow-sm">
+                        Mes
+                    </button>
+                    <button id="btn-view-week" onclick="setViewMode('week')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white">
+                        Semana
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTENEDOR DEL CALENDARIO -->
+        <section id="calendar-wrapper" class="bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-sm overflow-hidden flex-1 flex flex-col">
+            
+            <!-- Cabecera Días de la Semana -->
+            <div id="calendar-weekdays-header" class="grid grid-cols-7 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-950/60">
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Dom</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Lun</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Mar</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Mié</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Jue</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Vie</div>
+                <div class="py-3 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Sáb</div>
+            </div>
+
+            <!-- Cuadrícula de Días -->
+            <div id="calendar-grid" class="grid grid-cols-7 flex-1 auto-rows-fr divide-x divide-y divide-zinc-200/60 dark:divide-zinc-800/60">
+                <!-- Se renderiza dinámicamente -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER MINIMALISTA XNOTES BY XGAMING -->
+    <footer class="border-t border-zinc-200/70 dark:border-zinc-900 py-5 px-4 text-center">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-zinc-700 dark:text-zinc-300">XNotes</span>
+                <span>•</span>
+                <span>Desarrollado por <strong class="text-zinc-700 dark:text-zinc-300">XGaming</strong></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openPWAGuide()" class="hover:text-accent transition flex items-center gap-1">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Instalar en PC o Móvil (PWA)</span>
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL: DETALLES DEL DÍA (TAREA, IMAGEN, COLOR DE MARCA Y TAGS) -->
+    <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-zinc-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-lg max-h-[92vh] flex flex-col shadow-2xl animate-modal overflow-hidden">
+            
+            <!-- Header Modal -->
+            <div class="px-5 sm:px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-950/40">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                        <i data-lucide="calendar-plus" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-display font-bold text-base sm:text-lg text-zinc-900 dark:text-white leading-tight">Detalles del Día</h2>
+                        <p id="modal-selected-date-label" class="text-xs font-medium text-accent">2 de Diciembre de 2026</p>
+                    </div>
+                </div>
+                <button onclick="closeDayModal()" class="p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Cuerpo Scrollable del Modal -->
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- 1. Tarea / Contenido a programar -->
+                <div>
+                    <label class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5 text-accent"></i>
+                        <span>Tarea / Contenido a programar</span>
+                    </label>
+                    <textarea id="modal-task-input" rows="3" placeholder="Ej: Grabar Gameplay XGaming, Editar Miniatura, Directo en Twitch o Sesión de Ideas..." class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3.5 text-sm text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-accent transition resize-none"></textarea>
+                </div>
+
+                <!-- 2. Imagen / Miniatura de Referencia -->
+                <div>
+                    <label class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2">
+                        <span class="flex items-center gap-2">
+                            <i data-lucide="image" class="w-3.5 h-3.5 text-accent"></i>
+                            <span>Miniatura / Referencia Visual</span>
+                        </span>
+                        <button id="btn-remove-image" onclick="removeSelectedImage()" class="hidden text-[11px] font-semibold text-red-500 hover:underline">Quitar imagen</button>
+                    </label>
+                    
+                    <div id="image-upload-box" onclick="document.getElementById('modal-image-input').click()" class="border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-accent rounded-2xl p-4 text-center cursor-pointer transition bg-zinc-50/50 dark:bg-zinc-950/50 group">
+                        <input type="file" id="modal-image-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        <div id="image-placeholder-content" class="flex flex-col items-center gap-1.5 py-2">
+                            <div class="w-10 h-10 rounded-full bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center text-zinc-400 group-hover:text-accent transition">
+                                <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                            </div>
+                            <p class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Toca para subir miniatura o captura</p>
+                            <p class="text-[11px] text-zinc-400">PNG, JPG o WEBP (Optimizado automáticamente)</p>
+                        </div>
+                        <img id="image-preview" src="" alt="Vista previa" class="hidden w-full h-36 object-cover rounded-xl shadow-sm">
+                    </div>
+                </div>
+
+                <!-- 3. Color de Marca para el Día -->
+                <div>
+                    <label class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2.5">
+                        <i data-lucide="palette" class="w-3.5 h-3.5 text-accent"></i>
+                        <span>Color de Marca para el Día</span>
+                    </label>
+                    <div id="brand-colors-container" class="flex items-center gap-2.5 flex-wrap">
+                        <!-- Botones de colores generados por JS -->
+                    </div>
+                </div>
+
+                <!-- 4. Gestionar Mis Tags -->
+                <div class="pt-3 border-t border-zinc-200 dark:border-zinc-800">
+                    <label class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400 mb-2.5">
+                        <i data-lucide="tag" class="w-3.5 h-3.5 text-accent"></i>
+                        <span>Etiquetas del Día (Tags)</span>
+                    </label>
+
+                    <!-- Tags disponibles para asignar o eliminar -->
+                    <div id="modal-tags-list" class="flex flex-wrap gap-2 mb-3">
+                        <!-- Renderizado dinámico -->
+                    </div>
+
+                    <!-- Añadir nuevo tag -->
+                    <div class="flex gap-2">
+                        <input type="text" id="new-tag-input" onkeypress="if(event.key==='Enter'){event.preventDefault(); addNewTag();}" placeholder="Nuevo tag (ej: Video, Stream, SEO)" class="flex-1 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-xl px-3.5 py-2 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:border-accent transition">
+                        <button type="button" onclick="addNewTag()" class="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-800 hover:bg-accent text-white text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>Añadir</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-5 sm:px-6 py-4 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-950/60 flex items-center justify-between gap-3">
+                <button type="button" onclick="deleteDayEntry()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-500/10 transition flex items-center gap-1.5">
+                    <i data-lucide="trash" class="w-3.5 h-3.5"></i>
+                    <span>Limpiar Día</span>
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeDayModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition">
+                        Cancelar
+                    </button>
+                    <button type="button" onclick="saveDayEntry()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-accent hover:bg-accent-hover text-white shadow-md transition active:scale-95 flex items-center gap-1.5">
+                        <i data-lucide="check" class="w-4 h-4"></i>
+                        <span>Guardar Cambios</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMACIÓN PERSONALIZADA (SIN ALERT/CONFIRM NATIVO) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 w-full max-w-sm shadow-2xl animate-modal text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-zinc-900 dark:text-white mb-1">¿Resetear todas las fechas?</h3>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-6 leading-relaxed">
+                Esta acción eliminará todas las notas, miniaturas y colores asignados en tu calendario de XNotes.
+            </p>
+            <div class="flex items-center gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-700 transition">
+                    Cancelar
+                </button>
+                <button onclick="executeResetAll()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-500 text-white shadow-sm transition">
+                    Sí, Resetear
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GUÍA DE INSTALACIÓN PWA -->
+    <div id="pwa-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-zinc-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 w-full max-w-md shadow-2xl animate-modal">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-accent-soft text-accent flex items-center justify-center">
+                        <i data-lucide="download-cloud" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-zinc-900 dark:text-white">Instalar XNotes</h3>
+                </div>
+                <button onclick="closePWAGuide()" class="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 dark:hover:text-white">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-zinc-500 dark:text-zinc-400 mb-4 leading-relaxed">
+                Esta aplicación soporta tecnología <strong>PWA (Progressive Web App)</strong> para funcionar como una app nativa sin conexión en tu computadora o celular:
+            </p>
+            <div class="space-y-3 text-xs text-zinc-700 dark:text-zinc-300 mb-5">
+                <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
+                    <p class="font-bold text-zinc-900 dark:text-white mb-1">💻 En PC (Chrome / Edge):</p>
+                    <p class="text-zinc-500 dark:text-zinc-400">Haz clic en el ícono de <strong>Instalar</strong> en la barra de direcciones (arriba a la derecha) o pulsa el botón "Instalar App".</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
+                    <p class="font-bold text-zinc-900 dark:text-white mb-1">📱 En Android / iOS:</p>
+                    <p class="text-zinc-500 dark:text-zinc-400">Abre el menú del navegador (<strong>⋮</strong> o <strong>Compartir</strong>) y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a pantalla de inicio"</strong>.</p>
+                </div>
+            </div>
+            <button onclick="closePWAGuide()" class="w-full py-2.5 rounded-xl text-xs font-bold bg-accent text-white hover:bg-accent-hover transition">
+                Entendido
+            </button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICACIÓN FLOTANTE -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 px-4 py-3 rounded-2xl shadow-xl border border-zinc-800 dark:border-zinc-200 flex items-center gap-2.5 text-xs font-semibold">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-message">Guardado correctamente</span>
+    </div>
+
+    <script>
+        /* ==========================================================================
+           1. CONFIGURACIÓN PWA AUTÓNOMA (MANIFEST + SERVICE WORKER IN-LINE)
+           ========================================================================== */
+        function initPWA() {
+            // Generar Manifiesto Web App dinámico en JSON Blob
+            const manifest = {
+                name: "XNotes by XGaming",
+                short_name: "XNotes",
+                description: "Planificador profesional de notas, contenido y calendario desarrollado por XGaming.",
+                start_url: "./",
+                display: "standalone",
+                background_color: "#09090b",
+                theme_color: "#6366f1",
+                orientation: "any",
+                icons: [
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2309090b'/%3E%3Cpath d='M140 140 L372 372 M372 140 L140 372' stroke='%236366f1' stroke-width='64' stroke-linecap='round'/%3E%3Ccircle cx='256' cy='256' r='36' fill='%23ffffff'/%3E%3C/svg%3E",
+                        sizes: "512x512",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+
+            const stringManifest = JSON.stringify(manifest);
+            const blob = new Blob([stringManifest], { type: 'application/json' });
+            const manifestURL = URL.createObjectURL(blob);
+            document.getElementById('pwa-manifest').setAttribute('href', manifestURL);
+
+            // Registrar Service Worker dinámico si el protocolo lo permite (http/https)
+            if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+                const swCode = `
+                    const CACHE_NAME = 'xnotes-xgaming-v1';
+                    self.addEventListener('install', (e) => {
+                        self.skipWaiting();
+                    });
+                    self.addEventListener('activate', (e) => {
+                        e.waitUntil(clients.claim());
+                    });
+                    self.addEventListener('fetch', (e) => {
+                        e.respondWith(
+                            fetch(e.request).catch(() => caches.match(e.request))
+                        );
+                    });
+                `;
+                const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                const swUrl = URL.createObjectURL(swBlob);
+                navigator.serviceWorker.register(swUrl).catch(() => {});
+            }
+        }
+
+        let deferredPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const installBtn = document.getElementById('btn-install-pwa');
+            installBtn.classList.remove('hidden');
+            installBtn.classList.add('flex');
+        });
+
+        function triggerPWAInstall() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        showToast('¡Instalando XNotes!');
+                    }
+                    deferredPrompt = null;
+                });
+            } else {
+                openPWAGuide();
+            }
+        }
+
+        /* ==========================================================================
+           2. ESTADO DE LA APLICACIÓN Y ALMACENAMIENTO LOCAL
+           ========================================================================== */
+        const STORAGE_KEY_EVENTS = 'xnotes_calendar_events_v1';
+        const STORAGE_KEY_TAGS = 'xnotes_calendar_tags_v1';
+        const STORAGE_KEY_PREFS = 'xnotes_calendar_prefs_v1';
+
+        const BRAND_COLORS = [
+            { id: 'none', hex: 'transparent', border: '#71717a', label: 'Sin color' },
+            { id: 'rose', hex: '#f43f5e', border: '#f43f5e', label: 'Rojo Stream' },
+            { id: 'cyan', hex: '#06b6d4', border: '#06b6d4', label: 'Cian Tech' },
+            { id: 'amber', hex: '#f59e0b', border: '#f59e0b', label: 'Ámbar Idea' },
+            { id: 'emerald', hex: '#10b981', border: '#10b981', label: 'Verde Publicado' },
+            { id: 'purple', hex: '#a855f7', border: '#a855f7', label: 'Púrpura Gaming' },
+            { id: 'blue', hex: '#3b82f6', border: '#3b82f6', label: 'Azul Edición' }
+        ];
+
+        const MONTHS_ES = [
+            'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+            'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+
+        const DAYS_FULL_ES = [
+            'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+        ];
+
+        // Estado reactivo
+        let currentDate = new Date(); // Fecha de navegación actual
+        let viewMode = 'month'; // 'month' o 'week'
+        // Cargar datos persistentes (con migración automática si existían datos previos)
+        let eventsData = JSON.parse(localStorage.getItem(STORAGE_KEY_EVENTS) || localStorage.getItem('xgaming_calendar_events_v1')) || {};
+        let availableTags = JSON.parse(localStorage.getItem(STORAGE_KEY_TAGS) || localStorage.getItem('xgaming_calendar_tags_v1')) || ['Gaming', 'YouTube', 'Short/Reel', 'Directo', 'Edición'];
+        let userPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_PREFS) || localStorage.getItem('xgaming_calendar_prefs_v1')) || {
+            darkMode: true,
+            accent: 'indigo',
+            calendarStyle: 'xnotes' // 'xnotes' | 'google' | 'rounded'
+        };
+        if (!userPrefs.calendarStyle) userPrefs.calendarStyle = 'xnotes';
+
+        /* ==========================================================================
+           3. INICIALIZACIÓN Y GESTIÓN DE TEMAS Y ESTILOS VISUALES
+           ========================================================================== */
+        document.addEventListener('DOMContentLoaded', () => {
+            initPWA();
+            applyPreferences();
+            updateStyleSelectorUI();
+            updateTagFilterDropdown();
+            renderCalendar();
+            lucide.createIcons();
+
+            // Mostrar botón de guía PWA en móviles si no está instalada en standalone
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (!isStandalone) {
+                const btnInstall = document.getElementById('btn-install-pwa');
+                btnInstall.classList.remove('hidden');
+                btnInstall.classList.add('flex');
+            }
+        });
+
+        function applyPreferences() {
+            const htmlEl = document.documentElement;
+            if (userPrefs.darkMode) {
+                htmlEl.classList.add('dark');
+                document.getElementById('meta-theme-color').setAttribute('content', '#09090b');
+            } else {
+                htmlEl.classList.remove('dark');
+                document.getElementById('meta-theme-color').setAttribute('content', '#fafafa');
+            }
+            htmlEl.setAttribute('data-accent', userPrefs.accent || 'indigo');
+        }
+
+        function savePreferences() {
+            localStorage.setItem(STORAGE_KEY_PREFS, JSON.stringify(userPrefs));
+        }
+
+        function toggleDarkMode() {
+            userPrefs.darkMode = !userPrefs.darkMode;
+            applyPreferences();
+            savePreferences();
+        }
+
+        function toggleThemeMenu() {
+            document.getElementById('menu-styles').classList.add('hidden');
+            const menu = document.getElementById('menu-themes');
+            menu.classList.toggle('hidden');
+        }
+
+        function toggleStyleMenu() {
+            document.getElementById('menu-themes').classList.add('hidden');
+            const menu = document.getElementById('menu-styles');
+            menu.classList.toggle('hidden');
+        }
+
+        function setCalendarStyle(styleName) {
+            userPrefs.calendarStyle = styleName;
+            savePreferences();
+            updateStyleSelectorUI();
+            document.getElementById('menu-styles').classList.add('hidden');
+            renderCalendar();
+
+            const labels = {
+                xnotes: 'Estilo XNotes Studio',
+                google: 'Estilo Google Calendar',
+                rounded: 'Estilo Tarjetas Redondeadas'
+            };
+            showToast(labels[styleName] || 'Estilo actualizado');
+        }
+
+        function updateStyleSelectorUI() {
+            const labelEl = document.getElementById('current-style-label');
+            const shortNames = {
+                xnotes: 'XNotes',
+                google: 'Google',
+                rounded: 'Tarjetas'
+            };
+            if (labelEl) {
+                labelEl.textContent = shortNames[userPrefs.calendarStyle] || 'XNotes';
+            }
+
+            ['xnotes', 'google', 'rounded'].forEach(st => {
+                const btn = document.getElementById(`opt-style-${st}`);
+                if (!btn) return;
+                if (userPrefs.calendarStyle === st) {
+                    btn.classList.add('bg-accent-soft', 'ring-1', 'ring-accent/40');
+                } else {
+                    btn.classList.remove('bg-accent-soft', 'ring-1', 'ring-accent/40');
+                }
+            });
+        }
+
+        function setAccentTheme(accentName) {
+            userPrefs.accent = accentName;
+            applyPreferences();
+            savePreferences();
+            document.getElementById('menu-themes').classList.add('hidden');
+            renderCalendar();
+        }
+
+        // Cerrar dropdowns al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            const themeMenu = document.getElementById('menu-themes');
+            const themeBtn = document.getElementById('btn-theme-selector');
+            if (themeMenu && !themeMenu.contains(e.target) && !themeBtn.contains(e.target)) {
+                themeMenu.classList.add('hidden');
+            }
+
+            const styleMenu = document.getElementById('menu-styles');
+            const styleBtn = document.getElementById('btn-style-selector');
+            if (styleMenu && !styleMenu.contains(e.target) && !styleBtn.contains(e.target)) {
+                styleMenu.classList.add('hidden');
+            }
+        });
+
+        /* ==========================================================================
+           4. LÓGICA DE NAVEGACIÓN Y RENDERIZADO DEL CALENDARIO (3 ESTILOS)
+           ========================================================================== */
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function navigateCalendar(direction) {
+            if (viewMode === 'month') {
+                currentDate.setMonth(currentDate.getMonth() + direction);
+            } else {
+                currentDate.setDate(currentDate.getDate() + (direction * 7));
+            }
+            renderCalendar();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            renderCalendar();
+            showToast('Mostrando fecha actual');
+        }
+
+        function setViewMode(mode) {
+            viewMode = mode;
+            const btnMonth = document.getElementById('btn-view-month');
+            const btnWeek = document.getElementById('btn-view-week');
+
+            if (mode === 'month') {
+                btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-accent text-white shadow-sm';
+                btnWeek.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+            } else {
+                btnWeek.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-accent text-white shadow-sm';
+                btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white';
+            }
+            renderCalendar();
+        }
+
+        function setFilterTag(tag) {
+            filterTag = tag;
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const wrapper = document.getElementById('calendar-wrapper');
+            const weekdaysHeader = document.getElementById('calendar-weekdays-header');
+            const grid = document.getElementById('calendar-grid');
+            const titleEl = document.getElementById('current-period-title');
+            const statsEl = document.getElementById('stats-summary');
+            const todayKey = formatDateKey(new Date());
+            const activeStyle = userPrefs.calendarStyle || 'xnotes';
+
+            // Configurar clases estructurales según el estilo elegido
+            if (activeStyle === 'rounded') {
+                // Estilo 3: Tarjetas Redondeadas separadas (como las capturas originales)
+                wrapper.className = 'bg-white dark:bg-zinc-900/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-3xl shadow-sm overflow-hidden flex-1 flex flex-col';
+                weekdaysHeader.className = 'grid grid-cols-7 border-b border-zinc-200/60 dark:border-zinc-800/60 px-3 sm:px-5 pt-2';
+                grid.className = 'calendar-cards-grid flex-1 auto-rows-fr';
+            } else if (activeStyle === 'google') {
+                // Estilo 2: Google Calendar (Líneas finas, limpio, alta densidad)
+                wrapper.className = 'bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-sm overflow-hidden flex-1 flex flex-col';
+                weekdaysHeader.className = 'grid grid-cols-7 border-b border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 divide-x divide-zinc-200/60 dark:divide-zinc-800/60';
+                grid.className = 'grid grid-cols-7 flex-1 auto-rows-fr divide-x divide-y divide-zinc-200 dark:divide-zinc-800';
+            } else {
+                // Estilo 1: XNotes Studio (Por defecto)
+                wrapper.className = 'bg-white dark:bg-zinc-900/60 border border-zinc-200/80 dark:border-zinc-800/80 rounded-2xl shadow-sm overflow-hidden flex-1 flex flex-col';
+                weekdaysHeader.className = 'grid grid-cols-7 border-b border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/80 dark:bg-zinc-950/60';
+                grid.className = 'grid grid-cols-7 flex-1 auto-rows-fr divide-x divide-y divide-zinc-200/60 dark:divide-zinc-800/60';
+            }
+
+            grid.innerHTML = '';
+            let daysToRender = [];
+
+            if (viewMode === 'month') {
+                const year = currentDate.getFullYear();
+                const month = currentDate.getMonth();
+                titleEl.textContent = `${MONTHS_ES[month]} ${year}`;
+
+                const firstDayOfMonth = new Date(year, month, 1);
+                const lastDayOfMonth = new Date(year, month + 1, 0);
+                const startDayOfWeek = firstDayOfMonth.getDay(); // 0 (Dom) - 6 (Sáb)
+                const totalDaysInMonth = lastDayOfMonth.getDate();
+
+                // Días previos del mes anterior para rellenar la primera fila
+                const prevMonthLastDay = new Date(year, month, 0).getDate();
+                for (let i = startDayOfWeek - 1; i >= 0; i--) {
+                    const d = new Date(year, month - 1, prevMonthLastDay - i);
+                    daysToRender.push({ date: d, isCurrentMonth: false });
+                }
+
+                // Días del mes actual
+                for (let i = 1; i <= totalDaysInMonth; i++) {
+                    const d = new Date(year, month, i);
+                    daysToRender.push({ date: d, isCurrentMonth: true });
+                }
+
+                // Días posteriores para completar cuadrícula (35 o 42 celdas)
+                const remainingCells = (daysToRender.length <= 35 ? 35 : 42) - daysToRender.length;
+                for (let i = 1; i <= remainingCells; i++) {
+                    const d = new Date(year, month + 1, i);
+                    daysToRender.push({ date: d, isCurrentMonth: false });
+                }
+            } else {
+                // Vista Semanal (7 días de Domingo a Sábado de la semana de currentDate)
+                const startOfWeek = new Date(currentDate);
+                startOfWeek.setDate(currentDate.getDate() - currentDate.getDay());
+
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+                if (startOfWeek.getMonth() === endOfWeek.getMonth()) {
+                    titleEl.textContent = `${MONTHS_ES[startOfWeek.getMonth()]} ${startOfWeek.getFullYear()}`;
+                } else {
+                    titleEl.textContent = `${MONTHS_ES[startOfWeek.getMonth()].slice(0, 3)} - ${MONTHS_ES[endOfWeek.getMonth()].slice(0, 3)} ${endOfWeek.getFullYear()}`;
+                }
+
+                for (let i = 0; i < 7; i++) {
+                    const d = new Date(startOfWeek);
+                    d.setDate(startOfWeek.getDate() + i);
+                    daysToRender.push({ date: d, isCurrentMonth: true });
+                }
+            }
+
+            // Contar eventos visibles en el período
+            let scheduledCount = 0;
+
+            daysToRender.forEach(({ date, isCurrentMonth }) => {
+                const dateKey = formatDateKey(date);
+                const event = eventsData[dateKey];
+                const isToday = dateKey === todayKey;
+
+                // Verificar si pasa el filtro de Tag
+                const matchesFilter = !event || filterTag === 'ALL' || (event.tags && event.tags.includes(filterTag));
+                const activeEvent = (event && matchesFilter) ? event : null;
+
+                if (activeEvent && isCurrentMonth) scheduledCount++;
+
+                const colorObj = activeEvent ? BRAND_COLORS.find(c => c.id === activeEvent.color) : null;
+                const hasCustomColor = colorObj && colorObj.id !== 'none';
+
+                const cell = document.createElement('div');
+                cell.onclick = () => openDayModal(date);
+
+                const minHeightClass = viewMode === 'week' ? 'min-h-[240px] sm:min-h-[340px]' : 'min-h-[86px] sm:min-h-[126px]';
+
+                /* ----------------------------------------------------------------
+                   ESTILO 2: GOOGLE CALENDAR
+                   ---------------------------------------------------------------- */
+                if (activeStyle === 'google') {
+                    cell.className = `group relative p-1 sm:p-1.5 flex flex-col justify-start cursor-pointer transition-colors select-none ${minHeightClass} ${
+                        isCurrentMonth
+                            ? 'bg-white dark:bg-zinc-950 hover:bg-zinc-50 dark:hover:bg-zinc-900/70'
+                            : 'bg-zinc-50/60 dark:bg-zinc-900/30 text-zinc-400 opacity-55'
+                    }`;
+
+                    // Número centrado arriba dentro de círculo azul estilo Google Calendar
+                    const googleNumClass = isToday
+                        ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                        : 'text-zinc-700 dark:text-zinc-300 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-800 font-medium';
+
+                    let gHeader = `
+                        <div class="flex justify-center items-center mb-1">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-[11px] sm:text-xs transition ${googleNumClass}">
+                                ${date.getDate() === 1 ? `${date.getDate()} ${MONTHS_ES[date.getMonth()].slice(0, 3)}` : date.getDate()}
+                            </span>
+                        </div>
+                    `;
+
+                    let gBody = '';
+                    if (activeEvent) {
+                        const pillBg = hasCustomColor ? colorObj.hex : '#2563eb';
+                        gBody += `<div class="flex-1 flex flex-col gap-1 overflow-hidden">`;
+
+                        // Barra tipo evento Google Calendar
+                        if (activeEvent.task) {
+                            gBody += `
+                                <div class="px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-medium text-white truncate shadow-xs" style="background-color: ${pillBg}">
+                                    ${escapeHTML(activeEvent.task)}
+                                </div>
+                            `;
+                        }
+
+                        if (activeEvent.image) {
+                            gBody += `
+                                <div class="w-full ${viewMode === 'week' ? 'h-24 sm:h-32' : 'h-9 sm:h-12'} rounded overflow-hidden border border-zinc-200 dark:border-zinc-800">
+                                    <img src="${activeEvent.image}" alt="Miniatura" class="w-full h-full object-cover">
+                                </div>
+                            `;
+                        }
+
+                        if (activeEvent.tags && activeEvent.tags.length > 0) {
+                            const visibleTags = viewMode === 'week' ? activeEvent.tags : activeEvent.tags.slice(0, 1);
+                            gBody += `<div class="flex flex-wrap gap-1 mt-auto">`;
+                            visibleTags.forEach(t => {
+                                gBody += `<span class="px-1.5 py-0.2 rounded-full text-[9px] font-medium border border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 truncate max-w-full">${escapeHTML(t)}</span>`;
+                            });
+                            gBody += `</div>`;
+                        }
+
+                        gBody += `</div>`;
+                    }
+
+                    cell.innerHTML = gHeader + gBody;
+                    grid.appendChild(cell);
+                    return;
+                }
+
+                /* ----------------------------------------------------------------
+                   ESTILO 3: TARJETAS REDONDEADAS (ESTILO CAPTURAS ORIGINALES)
+                   ---------------------------------------------------------------- */
+                if (activeStyle === 'rounded') {
+                    cell.className = `group relative overflow-hidden p-2 sm:p-2.5 rounded-2xl border flex flex-col justify-between cursor-pointer transition-all duration-150 select-none ${minHeightClass} ${
+                        isCurrentMonth
+                            ? 'bg-zinc-50/70 dark:bg-zinc-900/80 border-zinc-200/90 dark:border-zinc-800 hover:border-accent hover:shadow-md hover:-translate-y-0.5'
+                            : 'bg-zinc-100/60 dark:bg-zinc-950/50 border-transparent opacity-40 hover:opacity-75'
+                    } ${isToday ? 'ring-2 ring-accent border-accent bg-white dark:bg-zinc-900 shadow-sm' : ''} ${hasCustomColor ? 'pt-3.5 sm:pt-4' : ''}`;
+
+                    // Franja superior sólida con el color de marca seleccionado
+                    let topColorRibbon = hasCustomColor
+                        ? `<div class="absolute top-0 left-0 right-0 h-2 sm:h-2.5" style="background-color: ${colorObj.hex}"></div>`
+                        : '';
+
+                    // Número en pastilla redondeada a la derecha
+                    let rHeader = `
+                        ${topColorRibbon}
+                        <div class="flex items-center justify-end gap-1 mb-1.5">
+                            <span class="min-w-[26px] h-6 px-1.5 rounded-lg flex items-center justify-center text-xs font-extrabold transition ${
+                                isToday
+                                    ? 'bg-accent text-white shadow-xs'
+                                    : 'bg-white dark:bg-zinc-800 text-accent shadow-2xs border border-zinc-200/70 dark:border-zinc-700/70'
+                            }">
+                                ${date.getDate()}
+                            </span>
+                        </div>
+                    `;
+
+                    let rBody = '';
+                    if (activeEvent) {
+                        rBody += `<div class="flex-1 flex flex-col gap-1.5 overflow-hidden">`;
+                        if (activeEvent.image) {
+                            rBody += `
+                                <div class="w-full ${viewMode === 'week' ? 'h-24 sm:h-32' : 'h-10 sm:h-14'} rounded-xl overflow-hidden bg-zinc-800 shrink-0">
+                                    <img src="${activeEvent.image}" alt="Miniatura" class="w-full h-full object-cover">
+                                </div>
+                            `;
+                        }
+                        if (activeEvent.task) {
+                            rBody += `
+                                <div class="px-2 py-1.5 rounded-xl bg-amber-300/90 dark:bg-amber-400/90 text-zinc-900 text-[10px] sm:text-xs font-semibold ${viewMode === 'week' ? 'line-clamp-4' : 'line-clamp-2'} leading-snug break-words shadow-2xs">
+                                    ${escapeHTML(activeEvent.task)}
+                                </div>
+                            `;
+                        }
+                        if (activeEvent.tags && activeEvent.tags.length > 0) {
+                            const visibleTags = viewMode === 'week' ? activeEvent.tags : activeEvent.tags.slice(0, 2);
+                            rBody += `<div class="flex flex-wrap gap-1 mt-auto">`;
+                            visibleTags.forEach(t => {
+                                rBody += `<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-accent-soft text-accent truncate max-w-full">#${escapeHTML(t)}</span>`;
+                            });
+                            rBody += `</div>`;
+                        }
+                        rBody += `</div>`;
+                    }
+
+                    cell.innerHTML = rHeader + rBody;
+                    grid.appendChild(cell);
+                    return;
+                }
+
+                /* ----------------------------------------------------------------
+                   ESTILO 1: XNOTES STUDIO (POR DEFECTO)
+                   ---------------------------------------------------------------- */
+                cell.className = `group relative p-1.5 sm:p-2.5 flex flex-col justify-between cursor-pointer transition-all duration-150 select-none ${minHeightClass} ${
+                    isCurrentMonth
+                        ? 'bg-white dark:bg-zinc-900/40 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
+                        : 'bg-zinc-50/70 dark:bg-zinc-950/70 opacity-45 hover:opacity-80'
+                } ${isToday ? 'ring-2 ring-inset ring-accent bg-accent-soft/30' : ''}`;
+
+                // Borde superior de color de marca si existe
+                if (hasCustomColor) {
+                    cell.style.borderTop = `3px solid ${colorObj.hex}`;
+                }
+
+                // Cabecera de la celda (Número del día)
+                let headerHTML = `
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold transition ${
+                            isToday
+                                ? 'bg-accent text-white shadow-sm'
+                                : 'text-zinc-700 dark:text-zinc-300 group-hover:bg-zinc-200/70 dark:group-hover:bg-zinc-800'
+                        }">
+                            ${date.getDate()}
+                        </span>
+                        ${hasCustomColor ? `<span class="w-2 h-2 rounded-full shrink-0" style="background-color: ${colorObj.hex}"></span>` : ''}
+                    </div>
+                `;
+
+                // Contenido de la celda (Miniatura, Tarea, Tags)
+                let bodyHTML = '';
+                if (activeEvent) {
+                    bodyHTML += `<div class="flex-1 flex flex-col gap-1 overflow-hidden">`;
+
+                    if (activeEvent.image) {
+                        bodyHTML += `
+                            <div class="w-full ${viewMode === 'week' ? 'h-24 sm:h-32' : 'h-10 sm:h-14'} rounded-lg overflow-hidden bg-zinc-800 shrink-0 border border-zinc-200/50 dark:border-zinc-700/50">
+                                <img src="${activeEvent.image}" alt="Miniatura" class="w-full h-full object-cover">
+                            </div>
+                        `;
+                    }
+
+                    if (activeEvent.task) {
+                        bodyHTML += `
+                            <p class="text-[10px] sm:text-xs font-medium text-zinc-800 dark:text-zinc-200 ${viewMode === 'week' ? 'line-clamp-4' : 'line-clamp-2'} leading-snug break-words">
+                                ${escapeHTML(activeEvent.task)}
+                            </p>
+                        `;
+                    }
+
+                    if (activeEvent.tags && activeEvent.tags.length > 0) {
+                        const visibleTags = viewMode === 'week' ? activeEvent.tags : activeEvent.tags.slice(0, 2);
+                        bodyHTML += `<div class="flex flex-wrap gap-1 mt-auto pt-0.5">`;
+                        visibleTags.forEach(t => {
+                            bodyHTML += `<span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300 truncate max-w-full">#${escapeHTML(t)}</span>`;
+                        });
+                        if (viewMode === 'month' && activeEvent.tags.length > 2) {
+                            bodyHTML += `<span class="text-[9px] font-bold text-accent">+${activeEvent.tags.length - 2}</span>`;
+                        }
+                        bodyHTML += `</div>`;
+                    }
+
+                    bodyHTML += `</div>`;
+                } else {
+                    // Indicador sutil en hover para añadir contenido
+                    bodyHTML = `
+                        <div class="hidden sm:flex items-center justify-center flex-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <span class="w-6 h-6 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-400 flex items-center justify-center">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            </span>
+                        </div>
+                    `;
+                }
+
+                cell.innerHTML = headerHTML + bodyHTML;
+                grid.appendChild(cell);
+            });
+
+            statsEl.textContent = `${scheduledCount} ${scheduledCount === 1 ? 'nota programada' : 'notas programadas'} en esta vista`;
+            lucide.createIcons();
+        }
+
+        /* ==========================================================================
+           5. MODAL DE DETALLES DEL DÍA (CRUD DE EVENTOS Y TAGS)
+           ========================================================================== */
+        function openDayModal(date) {
+            selectedDateKey = formatDateKey(date);
+            const dayName = DAYS_FULL_ES[date.getDay()];
+            const dayNum = date.getDate();
+            const monthName = MONTHS_ES[date.getMonth()];
+            const year = date.getFullYear();
+
+            document.getElementById('modal-selected-date-label').textContent = `${dayName}, ${dayNum} de ${monthName} de ${year}`;
+
+            const existing = eventsData[selectedDateKey] || { task: '', image: '', color: 'none', tags: [] };
+
+            document.getElementById('modal-task-input').value = existing.task || '';
+            tempModalColor = existing.color || 'none';
+            tempModalImage = existing.image || '';
+            tempModalTags = [...(existing.tags || [])];
+
+            updateImagePreviewUI();
+            renderBrandColorsSelector();
+            renderModalTags();
+
+            const modal = document.getElementById('day-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDayModal() {
+            const modal = document.getElementById('day-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            selectedDateKey = null;
+        }
+
+        // Compresión inteligente de imagen para no saturar LocalStorage
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const MAX_WIDTH = 480;
+                    const scaleSize = MAX_WIDTH / img.width;
+                    canvas.width = img.width > MAX_WIDTH ? MAX_WIDTH : img.width;
+                    canvas.height = img.width > MAX_WIDTH ? img.height * scaleSize : img.height;
+
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    tempModalImage = canvas.toDataURL('image/jpeg', 0.78);
+                    updateImagePreviewUI();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeSelectedImage() {
+            tempModalImage = '';
+            document.getElementById('modal-image-input').value = '';
+            updateImagePreviewUI();
+        }
+
+        function updateImagePreviewUI() {
+            const preview = document.getElementById('image-preview');
+            const placeholder = document.getElementById('image-placeholder-content');
+            const removeBtn = document.getElementById('btn-remove-image');
+
+            if (tempModalImage) {
+                preview.src = tempModalImage;
+                preview.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                preview.src = '';
+                preview.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function renderBrandColorsSelector() {
+            const container = document.getElementById('brand-colors-container');
+            container.innerHTML = BRAND_COLORS.map(c => {
+                const isSelected = tempModalColor === c.id;
+                return `
+                    <button type="button" onclick="selectBrandColor('${c.id}')" title="${c.label}"
+                        class="w-8 h-8 rounded-full flex items-center justify-center transition-transform ${isSelected ? 'scale-110 ring-2 ring-offset-2 ring-offset-white dark:ring-offset-zinc-900 ring-accent' : 'hover:scale-105 opacity-80 hover:opacity-100'}"
+                        style="background-color: ${c.id === 'none' ? 'transparent' : c.hex}; border: 2px solid ${c.border}">
+                        ${c.id === 'none' ? '<i data-lucide="ban" class="w-3.5 h-3.5 text-zinc-400"></i>' : (isSelected ? '<i data-lucide="check" class="w-4 h-4 text-white"></i>' : '')}
+                    </button>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function selectBrandColor(colorId) {
+            tempModalColor = colorId;
+            renderBrandColorsSelector();
+        }
+
+        function renderModalTags() {
+            const container = document.getElementById('modal-tags-list');
+            if (availableTags.length === 0) {
+                container.innerHTML = '<p class="text-xs text-zinc-400">No hay tags creados aún.</p>';
+                return;
+            }
+
+            container.innerHTML = availableTags.map(tag => {
+                const isActive = tempModalTags.includes(tag);
+                return `
+                    <div class="inline-flex items-center rounded-xl border text-xs font-semibold transition overflow-hidden ${
+                        isActive
+                            ? 'bg-accent text-white border-accent shadow-sm'
+                            : 'bg-zinc-100 dark:bg-zinc-800/80 text-zinc-700 dark:text-zinc-300 border-zinc-200 dark:border-zinc-700 hover:border-accent'
+                    }">
+                        <button type="button" onclick="toggleTagForDay('${escapeHTML(tag)}')" class="px-2.5 py-1.5 flex items-center gap-1">
+                            <span>#${escapeHTML(tag)}</span>
+                        </button>
+                        <button type="button" onclick="deleteGlobalTag('${escapeHTML(tag)}')" title="Eliminar tag globalmente" class="px-1.5 py-1.5 hover:bg-black/15 dark:hover:bg-white/15 border-l border-current/15">
+                            <i data-lucide="x" class="w-3 h-3"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function toggleTagForDay(tag) {
+            if (tempModalTags.includes(tag)) {
+                tempModalTags = tempModalTags.filter(t => t !== tag);
+            } else {
+                tempModalTags.push(tag);
+            }
+            renderModalTags();
+        }
+
+        function addNewTag() {
+            const input = document.getElementById('new-tag-input');
+            const raw = input.value.trim().replace(/^#/, '');
+            if (!raw) return;
+
+            if (!availableTags.includes(raw)) {
+                availableTags.push(raw);
+                localStorage.setItem(STORAGE_KEY_TAGS, JSON.stringify(availableTags));
+                updateTagFilterDropdown();
+            }
+            if (!tempModalTags.includes(raw)) {
+                tempModalTags.push(raw);
+            }
+
+            input.value = '';
+            renderModalTags();
+        }
+
+        function deleteGlobalTag(tag) {
+            availableTags = availableTags.filter(t => t !== tag);
+            tempModalTags = tempModalTags.filter(t => t !== tag);
+            localStorage.setItem(STORAGE_KEY_TAGS, JSON.stringify(availableTags));
+            updateTagFilterDropdown();
+            renderModalTags();
+        }
+
+        function updateTagFilterDropdown() {
+            const select = document.getElementById('filter-tag-select');
+            const currentVal = select.value;
+            select.innerHTML = `<option value="ALL">Todos los Tags</option>` +
+                availableTags.map(t => `<option value="${escapeHTML(t)}">#${escapeHTML(t)}</option>`).join('');
+            if (availableTags.includes(currentVal)) {
+                select.value = currentVal;
+            } else {
+                select.value = 'ALL';
+                filterTag = 'ALL';
+            }
+        }
+
+        function saveDayEntry() {
+            if (!selectedDateKey) return;
+            const task = document.getElementById('modal-task-input').value.trim();
+
+            if (!task && !tempModalImage && tempModalColor === 'none' && tempModalTags.length === 0) {
+                delete eventsData[selectedDateKey];
+            } else {
+                eventsData[selectedDateKey] = {
+                    task,
+                    image: tempModalImage,
+                    color: tempModalColor,
+                    tags: tempModalTags
+                };
+            }
+
+            localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(eventsData));
+            closeDayModal();
+            renderCalendar();
+            showToast('Planificación guardada');
+        }
+
+        function deleteDayEntry() {
+            if (!selectedDateKey) return;
+            delete eventsData[selectedDateKey];
+            localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(eventsData));
+            closeDayModal();
+            renderCalendar();
+            showToast('Día limpiado');
+        }
+
+        /* ==========================================================================
+           6. RESETEO Y MODALES AUXILIARES
+           ========================================================================== */
+        function confirmarReset() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetAll() {
+            eventsData = {};
+            localStorage.setItem(STORAGE_KEY_EVENTS, JSON.stringify(eventsData));
+            closeConfirmModal();
+            renderCalendar();
+            showToast('Calendario reseteado por completo');
+        }
+
+        function openPWAGuide() {
+            const modal = document.getElementById('pwa-guide-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePWAGuide() {
+            const modal = document.getElementById('pwa-guide-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+    </script>
+</body>
+</html>
